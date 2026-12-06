@@ -1,5 +1,5 @@
 import numpy as np
-from pyscf import gto, scf
+from pyscf import gto, scf, lo
 from pyscf.dft import numint
 
 orbitals_by_name = {
@@ -35,14 +35,14 @@ def generate_bounding_box(mol, atom_paddings=[3, 4, 5.5]):
         zmax = max(zmax, coord[2] + padding)
     return [(xmin, xmax), (ymin, ymax), (zmin, zmax)]
 
-def to_mo_coefficients_list(c_matrix):
+def to_mo_coefficients_list(c_matrix, tol=1e-4):
     num_mo = c_matrix.shape[1]
     res = []
     for i in range(num_mo):
-        res.append([float(c) if abs(c) > 1e-4 else 0 for c in c_matrix[:, i]])
+        res.append([float(c) if abs(c) > tol else 0 for c in c_matrix[:, i]])
     return res
 
-def gen_obj(mol, atom_paddings=[3, 4, 5.5]):
+def gen_obj(mol, atom_paddings=[3, 4, 5.5], mo_basis="HF"):
     hf_res = scf.RHF(mol).run()
     c_matrix = hf_res.mo_coeff
     
@@ -50,6 +50,14 @@ def gen_obj(mol, atom_paddings=[3, 4, 5.5]):
     charges_coords = zip(mol.atom_charges(), mol.atom_coords(unit='Bohr'))
     res["atoms"] = [{"elem": int(a), "coord": c.tolist()} for a, c in charges_coords]
     res["box"] = generate_bounding_box(mol, atom_paddings=atom_paddings)
+
+    # if we want a MO basis set other than Hartree-Fock
+    if mo_basis.lower() == "meta_lowdin":
+        # C = lo.orth_ao(mol, mo_basis)
+        # c_matrix = C.T @ hf_res.intor('int1e_ovlp') @ c_matrix
+        c_matrix = lo.orth_ao(mol, mo_basis)
+        res["mo_basis"] = "meta-lowdin"
+    
     res["mo_coeffs"] = to_mo_coefficients_list(c_matrix)
     
     orbtls = mol.ao_labels()
