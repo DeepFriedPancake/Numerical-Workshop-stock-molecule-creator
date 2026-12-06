@@ -5,7 +5,9 @@ from pyscf.dft import numint
 orbitals_by_name = {
     "1s": 0, 
     "2s": 1, "2px": 2, "2py": 3, "2pz": 4, 
-    "3s": 5, "3px": 6, "3py": 7, "3pz": 8, "3dxy": 9, "3dyz": 10, "3dz^2": 11, "3dxz": 12, "3dx2-y2": 13}
+    "3s": 5, "3px": 6, "3py": 7, "3pz": 8, "3dxy": 9, "3dyz": 10, "3dz^2": 11, "3dxz": 12, "3dx2-y2": 13,
+    "4s": 14, "4px": 15, "4py": 16, "4pz": 17, "4dxy": 18, "4dyz": 19, "4dz^2": 20, "4dxz": 21, "4dx2-y2": 22, "4f-3": 23, "4f-2": 24, "4f-1": 25, "4f+0": 26, "4f+1": 27, "4f+2": 28, "4f+3": 29,
+}
 
 def generate_bounding_box(mol, atom_paddings=[3, 4, 5.5]):
     '''
@@ -24,7 +26,7 @@ def generate_bounding_box(mol, atom_paddings=[3, 4, 5.5]):
         padding = atom_paddings[0]
         if el >= 3 and el <= 10: # 2nd period
             padding = atom_paddings[1]
-        elif el >= 11:  # erd period or up
+        elif el >= 11:  # 3rd period or up
             padding = atom_paddings[2]
         # the calculate the min max, for the bounding box containing all atoms
         xmin = min(xmin, coord[0] - padding)
